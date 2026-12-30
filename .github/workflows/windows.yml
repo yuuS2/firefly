@@ -1,0 +1,24 @@
+name: Instalador Windows
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release
+      - name: Baixar dependencias
+        shell: bash
+        run: |
+          mkdir deps && cd deps
+          curl -fLO https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp.exe
+          curl -fL -o deno.zip https://github.com/denoland/deno/releases/latest/download/deno-x86_64-pc-windows-msvc.zip
+          curl -fL -o ff.zip https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip
+          curl -fLO https://aka.ms/vs/17/release/vc_redist.x64.exe
+          7z e deno.zip deno.exe
+          7z e ff.zip -r ffmpeg.exe ffprobe.exe
+      - run: choco install innosetup -y --no-progress
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\windows.iss'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Baixador-Setup
+          path: target/Baixador-Setup.exe
